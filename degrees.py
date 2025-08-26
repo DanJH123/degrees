@@ -94,36 +94,41 @@ def shortest_path(source, target):
 
     If no possible path, returns None.
     """
-
-    initial_state = (source, neighbors_for_person(source))
-    if len(initial_state) == 0:
-        return None
     
 
-    frontier = StackFrontier()
-    explored = StackFrontier()
-    frontier.add(Node(initial_state, None, None))
+    start = Node(state=source, parent=None, action=None)
+    frontier = QueueFrontier()
+    explored = set()
+    frontier.add(start)
 
-    while(frontier.empty() == False):
+    while True:
+        if frontier.empty(): 
+            return None
+
         node = frontier.remove()
-        for neighbour in node.state[1]:   
-            n_id = neighbour[1]       
-            if n_id == target:
-                actions = []
-                cells = [];
-                while node.parent is not None:
-                    actions.append(node.action)
-                    cells.append(node.state)
-                    node = node.parent
-                actions.reverse()
-                cells.reverse()
-            else:
-                n_n = Node((n_id, neighbors_for_person(n_id)), node, None)
-                if frontier.contains_state(n_n) == False & explored.contains_state(n_n) == False:
-                    frontier.add(n_n)
-                
-        explored.add(node)
+        # print("Checking "+str(node.state))
 
+        if node.state == target:
+            return build_path(node)
+
+        explored.add(node.state)
+        neighbours = neighbors_for_person(node.state)
+        for action, state in neighbours:
+            if state not in explored and not frontier.contains_state(state):
+                child = Node(state=state, parent=node, action=action)
+                if child.state == target:
+                    return build_path(child)
+                frontier.add(child)  
+            
+        
+
+
+def build_path(node):
+    path = []
+    while node.parent is not None:
+        path.insert(0, (node.action, node.state))
+        node = node.parent
+    return path
 
 
 def person_id_for_name(name):
